@@ -40,7 +40,8 @@ export async function renderLong(project, spec) {
       if (kind === 'film') {
         const [a, b] = s.film;
         inputs.push('-ss', a, '-t', Math.max(0.1, b - a), '-i', g.file);
-        filters.push(`[${n}:v]scale=${w}:${h}:flags=lanczos,fps=60,setsar=1,tpad=stop_mode=clone:stop_duration=120[f]`);
+        const slow = Math.min(3, Math.max(1, seconds / (b - a))); // a clip shorter than its narration plays slower, not frozen
+        filters.push(`[${n}:v]setpts=${slow.toFixed(4)}*PTS,scale=${w}:${h}:flags=lanczos,fps=60,setsar=1,tpad=stop_mode=clone:stop_duration=120[f]`);
         n++;
       } else {
         const shot = await site(project, g);

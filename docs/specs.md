@@ -50,7 +50,8 @@ earliest second a line may start; a line waits until the one before it has been 
 | `"card": "Title", "lines": ["…"]` | words |
 
 Add `say`, `text`, `chapter`, `seconds` (shortest length) or `hold` (seconds to wait after speaking). A scene lasts as long
-as its narration, or as long as its clip when nobody is speaking.
+as its narration, or as long as its clip when nobody is speaking. A clip that is shorter than its narration is slowed down
+to fit, up to three times, so pick clips that can take it.
 
 `"thumb": { "text": "Four words.\n*Big ones.*", "at": 12.5 }` makes the thumbnail from a frame of the film.
 
