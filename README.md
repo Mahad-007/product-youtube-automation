@@ -26,11 +26,12 @@
 </p>
 
 You built a product, and you know it should be on YouTube. But most YouTube automation is made for faceless channels: AI
-scripts over stock clips, ten uploads a day. YouTube now refuses ad money to videos that look like that, and they don't
-sell a product anyway.
+scripts over stock clips, ten uploads a day. YouTube now refuses ad money to videos that look mass-produced, and a buyer
+learns nothing about your product from them.
 
 This does the opposite. You give it a demo video you already have. It puts that next to your real website, adds your
-captions and an optional voice, and posts five different videos a week, each with a link you can trace to a sale.
+captions and an optional voice, and posts five different videos a week. Every long video carries a link you can trace to a
+sale.
 
 It runs [our own channel](https://www.youtube.com/@launchvideosapp), which started at 0 subscribers on
 10 December 2026. We'll post the numbers here, good or bad.
