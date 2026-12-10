@@ -1,0 +1,11 @@
+[Unit]
+Description=YouTube: upload what the calendar needs and check what went out
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+Environment=PATH={{PATH}}
+ExecStart="{{NODE}}" "{{YTA}}" run --dir "{{HOME}}"
+TimeoutStartSec=2h
+Nice=5

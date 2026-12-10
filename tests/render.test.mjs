@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { chromePath } from '../src/render/chrome.mjs';
+import { probe } from '../src/render/ff.mjs';
+import { render } from '../src/render/index.mjs';
+import { clip, has, long, project, short } from './helpers.mjs';
+
+let skip = has('ffmpeg') ? false : 'needs ffmpeg';
+try { chromePath(); } catch { skip = 'needs Chrome'; }
+
+test('renders a vertical Short with the website under the film', { skip, timeout: 240_000 }, async () => {
+  const p = project();
+  clip(path.join(p.home, 'demo.mp4'), { seconds: 4, size: '640x360' });
+  fs.writeFileSync(path.join(p.home, 'page.html'), '<body style="margin:0"><h1>Acme</h1><div style="height:3000px;background:linear-gradient(#fd3,#36f)"></div><div style="position:fixed;bottom:0;height:200px;width:100%;background:red">cookies</div>');
+  p.config.brand.paper = '#f9d43a';
+  p.library[0].url = `file://${p.home}/page.html`;
+  const r = await render(p, short('s', { seconds: 4 }));
+  const v = probe(r.out);
+  assert.deepEqual([v.width, v.height, v.audio], [1080, 1920, true]);
+  assert.ok(Math.abs(v.seconds - 5.3) < 0.2, `${v.seconds} s`); // last line at 2 s + 2.5 s reading time + 0.8 s
+  const rgb = [...execFileSync('ffmpeg', ['-loglevel', 'error', '-ss', '1', '-i', r.out, '-frames:v', '1', '-vf', 'scale=in_color_matrix=bt709,format=rgb24,crop=1:1:20:1800', '-f', 'rawvideo', '-'])];
+  assert.ok(rgb.every((v, i) => Math.abs(v - [249, 212, 58][i]) <= 3), `brand colour came out as ${rgb}`);
+  assert.ok(probe(path.join(p.home, 'sites', 'demo.png')).height > 2900);
+});
+
+test('renders a long video from scenes, with a thumbnail and chapters', { skip, timeout: 240_000 }, async () => {
+  const p = project();
+  clip(path.join(p.home, 'demo.mp4'), { seconds: 4, size: '640x360' });
+  const r = await render(p, long('l', { thumb: { text: '*Hi*', at: 1 }, scenes: [{ film: [0, 2], text: 'Film', chapter: 'One' }, { still: 1, text: 'Still', seconds: 1.5 }, { card: 'Card', lines: ['a'], seconds: 1.5, chapter: 'Two' }] }));
+  const v = probe(r.out);
+  assert.deepEqual([v.width, v.height, v.audio], [1920, 1080, true]);
+  assert.ok(Math.abs(v.seconds - 5) < 0.2, `${v.seconds} s`);
+  assert.deepEqual(r.chapters.map((c) => [Math.round(c.at * 10) / 10, c.title]), [[0, 'One'], [3.5, 'Two']]);
+  assert.deepEqual([probe(path.join(p.home, 'out', 'l.jpg')).width, probe(path.join(p.home, 'out', 'l.jpg')).height], [1280, 720]);
+});

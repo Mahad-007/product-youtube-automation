@@ -1,0 +1,12 @@
+{
+  "name": "product-youtube-automation",
+  "version": "1.0.0",
+  "description": "Put your product's YouTube channel on a schedule: renders Shorts and long videos from your demo film and website, uploads them through the official YouTube API, and follows evidence-rated growth guidelines.",
+  "type": "module",
+  "bin": { "yta": "bin/yta.mjs" },
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test \"tests/*.test.mjs\"" },
+  "keywords": ["youtube", "youtube-automation", "youtube-shorts", "youtube-api", "youtube-uploader", "video-marketing", "saas-marketing", "claude-code", "agent-skills", "ffmpeg", "scheduler"],
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/Mahad-007/product-youtube-automation.git" }
+}

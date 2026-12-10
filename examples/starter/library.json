@@ -1,0 +1,12 @@
+{
+  "films": [
+    {
+      "slug": "demo",
+      "name": "Your Product",
+      "file": "films/demo.mp4",
+      "url": "https://example.com/",
+      "watchUrl": "https://example.com/",
+      "publish": true
+    }
+  ]
+}

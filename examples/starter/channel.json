@@ -1,0 +1,18 @@
+{
+  "product": { "name": "Your Product", "url": "https://example.com/" },
+  "timezone": "America/New_York",
+  "calendar": [
+    { "day": "mon", "time": "09:00", "kind": "short" },
+    { "day": "tue", "time": "09:00", "kind": "long" },
+    { "day": "wed", "time": "09:00", "kind": "short" },
+    { "day": "fri", "time": "09:00", "kind": "long" },
+    { "day": "sat", "time": "09:00", "kind": "short" }
+  ],
+  "brand": { "paper": "#f7f6f2", "ink": "#111111", "accent": "#ffd335", "onAccent": "#111111" },
+  "voice": { "engine": "none" },
+  "playlists": { "long": "How it works", "short": "Shorts" },
+  "channel": {
+    "description": "One line on what the product does and who it is for.\n\nhttps://example.com/",
+    "keywords": ["your product", "what it does"]
+  }
+}

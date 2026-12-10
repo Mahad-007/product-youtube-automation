@@ -1,0 +1,10 @@
+{
+  "name": "product-youtube-automation",
+  "version": "1.0.0",
+  "description": "Put a product's YouTube channel on a schedule: Shorts and long videos from a demo film and a website, uploaded through the official API.",
+  "author": { "name": "Mahad", "url": "https://github.com/Mahad-007" },
+  "homepage": "https://github.com/Mahad-007/product-youtube-automation",
+  "repository": "https://github.com/Mahad-007/product-youtube-automation",
+  "license": "MIT",
+  "keywords": ["youtube", "youtube-automation", "youtube-shorts", "video-marketing", "ffmpeg"]
+}

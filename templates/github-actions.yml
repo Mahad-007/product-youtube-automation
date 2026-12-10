@@ -1,0 +1,33 @@
+# Runs the daily job on GitHub's computers, so you don't need a server. Copy this to .github/workflows/youtube.yml in a
+# PRIVATE repo that holds your project folder (channel.json, library.json, specs/, films/, state/).
+# Add three repository secrets: YTA_CLIENT_ID, YTA_CLIENT_SECRET and YTA_REFRESH_TOKEN (docs/google-setup.md, step 6).
+name: youtube
+on:
+  schedule:
+    - cron: "17 6 * * *" # every day, 06:17 UTC. Videos are uploaded ahead and go live at the times in channel.json
+  workflow_dispatch:
+concurrency: youtube # never two runs at once
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      YTA_CLIENT_ID: ${{ secrets.YTA_CLIENT_ID }}
+      YTA_CLIENT_SECRET: ${{ secrets.YTA_CLIENT_SECRET }}
+      YTA_REFRESH_TOKEN: ${{ secrets.YTA_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: git clone --depth 1 https://github.com/Mahad-007/product-youtube-automation.git "$RUNNER_TEMP/yta"
+      - run: node "$RUNNER_TEMP/yta/bin/yta.mjs" run
+      - name: Remember what was posted
+        if: always() # also after a failure, so nothing is posted twice
+        run: |
+          git config user.name "youtube-automation"
+          git config user.email "actions@users.noreply.github.com"
+          git add -f state/posts.json && git commit -m "YouTube: update posts.json" && git push || echo "nothing new"

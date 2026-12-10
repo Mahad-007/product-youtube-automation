@@ -1,0 +1,10 @@
+[Unit]
+Description=YouTube daily job, every day at {{AT}} {{TZ}}
+
+[Timer]
+# The second run only matters when the first one failed: a slot is never filled twice.
+{{TIMES}}
+Persistent=true
+
+[Install]
+WantedBy=timers.target

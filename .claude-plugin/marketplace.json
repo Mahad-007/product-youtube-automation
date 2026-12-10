@@ -1,0 +1,7 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-marketplace.json",
+  "name": "product-youtube-automation",
+  "description": "Run a product's YouTube channel on a schedule.",
+  "owner": { "name": "Mahad", "url": "https://github.com/Mahad-007" },
+  "plugins": [{ "name": "product-youtube-automation", "description": "Plan, render, upload and improve a product's YouTube videos with evidence-rated rules.", "source": "./", "category": "productivity" }]
+}

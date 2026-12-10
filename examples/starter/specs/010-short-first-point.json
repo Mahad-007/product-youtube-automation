@@ -1,0 +1,15 @@
+{
+  "draft": true,
+  "kind": "short",
+  "subject": "demo",
+  "title": "The one thing your product does, in plain words",
+  "description": "Two sentences that belong to this video only: what it shows and who it helps.",
+  "tags": ["your product", "what it does"],
+  "hook": "Say the *result* here",
+  "from": 0,
+  "beats": [
+    { "at": 0, "text": "The problem, in five words", "say": "Say the problem the way a customer would say it." },
+    { "at": 4, "text": "Your product *doing its job*", "say": "Say what is happening on screen right now." },
+    { "at": 9, "text": "What to do next", "say": "Finish with the one thing worth remembering." }
+  ]
+}

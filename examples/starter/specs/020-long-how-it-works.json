@@ -1,0 +1,15 @@
+{
+  "draft": true,
+  "kind": "long",
+  "subject": "demo",
+  "title": "How to do the thing your product does (the words people search)",
+  "description": "The answer in one sentence, using the words people search for.\nTry it: {link}\n\nWhat the video covers.\n\n{chapters}",
+  "tags": ["how to do the thing"],
+  "thumb": { "text": "Four words.\n*Big ones.*", "at": 3 },
+  "scenes": [
+    { "film": [0, 8], "say": "Show the finished result first, and say what people will learn.", "chapter": "The result" },
+    { "film": [0, 10], "site": [0, 0.1], "text": "The page and the product, *side by side*", "say": "Explain one thing people can see on both sides.", "chapter": "How it works" },
+    { "card": "Three things to *remember*", "lines": ["1. First", "2. Second", "3. Third"], "say": "Sum up in a way someone could use without buying anything.", "chapter": "Do it yourself" },
+    { "card": "Try it", "lines": ["example.com"], "say": "Say where to go, once.", "hold": 4 }
+  ]
+}
