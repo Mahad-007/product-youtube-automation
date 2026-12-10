@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { chromePath } from './chrome.mjs';
+import { chromePath, discard } from './chrome.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -69,10 +69,11 @@ export async function capture(url, out, { width = 1440, height = 900, max = 3600
     fs.writeFileSync(out, Buffer.from(data, 'base64'));
     return out;
   } finally {
-    ws?.close();
-    const gone = new Promise((r) => chrome.once('exit', r));
-    chrome.kill();
+    const gone = chrome.exitCode !== null ? Promise.resolve() : new Promise((r) => chrome.once('exit', r));
+    if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ id: 1e6, method: 'Browser.close' }));
     await Promise.race([gone, sleep(5000)]);
-    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+    ws?.close();
+    chrome.kill('SIGKILL');
+    await discard(profile);
   }
 }

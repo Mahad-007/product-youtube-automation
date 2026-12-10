@@ -7,6 +7,11 @@ import { promisify } from 'node:util';
 import { pathToFileURL } from 'node:url';
 const run = promisify(execFile);
 
+// Chrome's helpers can outlive it for a moment and still write here. A leftover temp folder is never worth an error.
+export async function discard(dir) {
+  try { await fs.promises.rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch {}
+}
+
 let found;
 export function chromePath() {
   if (found) return found;
@@ -21,7 +26,7 @@ export async function screenshot(url, out, { width, height, wait = 0 }) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'yta-chrome-'));
   try {
     await run(chromePath(), ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', ...(process.env.CI || process.platform === 'linux' ? ['--no-sandbox'] : []), `--user-data-dir=${profile}`, '--force-device-scale-factor=1', '--default-background-color=00000000', `--window-size=${width},${height}`, ...(wait ? [`--virtual-time-budget=${wait}`] : []), `--screenshot=${out}`, url], { timeout: 90_000 });
-  } finally { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5 }); }
+  } finally { await discard(profile); }
   if (!fs.existsSync(out)) throw new Error(`Chrome made no picture of ${url}`);
   return out;
 }
