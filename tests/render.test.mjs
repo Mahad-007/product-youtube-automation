@@ -36,3 +36,15 @@ test('renders a long video from scenes, with a thumbnail and chapters', { skip, 
   assert.deepEqual(r.chapters.map((c) => [Math.round(c.at * 10) / 10, c.title]), [[0, 'One'], [3.5, 'Two']]);
   assert.deepEqual([probe(path.join(p.home, 'out', 'l.jpg')).width, probe(path.join(p.home, 'out', 'l.jpg')).height], [1280, 720]);
 });
+
+test('a thumbnail with a person needs that person, and renders at 1280x720', { skip, timeout: 120_000 }, async () => {
+  const { renderThumb } = await import('../src/render/long.mjs');
+  const p = project();
+  p.library[0].file = clip(path.join(p.home, 'demo.mp4'));
+  const spec = long('t1', { thumb: { text: 'One.\n*Two.*', person: 'me', at: 0.5, crop: [0, 0, 0.5, 0.5] } });
+  await assert.rejects(renderThumb(p, spec), /not in channel.json/);
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=red:s=300x600', '-frames:v', '1', path.join(p.home, 'me.png')]);
+  p.config.people = { me: { file: 'me.png', head: [0, 0.3], center: 0.5 } };
+  const info = probe(await renderThumb(p, spec));
+  assert.deepEqual([info.width, info.height], [1280, 720]);
+});

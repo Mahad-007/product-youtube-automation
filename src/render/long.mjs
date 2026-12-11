@@ -114,11 +114,52 @@ export async function renderThumb(project, spec) {
   if (!spec.thumb) return null;
   const f = filmOf(project, spec.subject);
   const dir = path.join(project.home, 'out');
+  if (spec.thumb.person) return personThumb(project, spec, f);
   const still = path.join(dir, `.${spec.id}-still.png`), png = path.join(dir, `.${spec.id}-thumb.png`), jpg = outFile(project, spec.id, 'jpg');
   await ffmpeg(['-ss', spec.thumb.at ?? 1, '-i', spec.file ? path.resolve(project.home, spec.file) : f.file, '-frames:v', '1', still]);
   await paint(page(project.config.brand, 1280, 720, `body{background:var(--accent)}h1{left:56px;top:0;bottom:0;width:520px;display:flex;align-items:center;white-space:nowrap;font-size:${thumbSize(spec.thumb.text)}px;line-height:1.14;letter-spacing:-.05em;font-weight:850;color:var(--on-accent)}mark{background:var(--ink);color:var(--paper)}img{left:560px;top:130px;width:820px;height:461px;object-fit:cover;transform:rotate(-3deg)}`, `<h1 class="abs"><span>${rich(spec.thumb.text)}</span></h1><img class="abs frame" src="${path.basename(still)}">`), png, 1280, 720);
   await ffmpeg(['-i', png, '-q:v', '2', jpg]);
   fs.rmSync(still, { force: true });
   fs.rmSync(png, { force: true });
+  return jpg;
+}
+
+// thumb: { "text": "Website in.\\n*Film out.*", "person": "smile", "at": 12.5, "crop": [x, y, w, h], "site": true, "background": "dark" }
+// A person from channel.json "people" on the right, big words top left, one real object under them: a part of the film
+// (crop, as fractions of the frame), optionally with the website before it, or "object": a cut-out picture.
+// The bottom right stays free of anything to read, because YouTube puts the video's length there.
+async function personThumb(project, spec, f) {
+  const t = spec.thumb, dir = path.join(project.home, 'out'), jpg = outFile(project, spec.id, 'jpg');
+  const who = project.config.people?.[t.person];
+  if (!who) throw new Error(`thumb.person "${t.person}" is not in channel.json "people"`);
+  const uri = (file) => `data:image/png;base64,${fs.readFileSync(file).toString('base64')}`;
+  const cut = path.resolve(project.home, who.file), size = probe(cut), still = path.join(dir, `.${spec.id}-still.png`), png = path.join(dir, `.${spec.id}-thumb.png`);
+  const scale = 385 / ((who.head[1] - who.head[0]) * size.height), w = size.width * scale, left = 1000 - who.center * w, top = 62 - who.head[0] * size.height * scale;
+  const dark = t.background !== 'accent', temp = [still, png];
+  let things;
+  if (t.object) things = `<img class="abs object" src="${uri(path.resolve(project.home, t.object))}">`;
+  else {
+    const [x, y, cw, ch] = t.crop ?? [0, 0, 1, 1];
+    await ffmpeg(['-ss', t.at ?? 1, '-i', spec.file ? path.resolve(project.home, spec.file) : f.file, '-frames:v', '1', '-vf', `crop=iw*${cw}:ih*${ch}:iw*${x}:ih*${y}`, still]);
+    things = `<img class="abs shot ${t.site ? 'after' : 'only'}" src="${uri(still)}">`;
+    if (t.site) {
+      const web = path.join(dir, `.${spec.id}-site.png`);
+      temp.push(web);
+      await ffmpeg(['-i', (await site(project, f)).file, '-frames:v', '1', '-vf', 'crop=iw:iw*0.8:0:0', web]);
+      things = `<img class="abs shot before" src="${uri(web)}">${things}<svg class="abs arrow" viewBox="0 0 100 70"><path d="M4 26h52V4l40 31-40 31V44H4z"/></svg>`;
+    }
+  }
+  const css = `body{background:${dark ? 'radial-gradient(circle at 78% 40%,color-mix(in srgb,var(--accent) 72%,#c2410c) 0,color-mix(in srgb,var(--accent) 22%,#1a0f06) 34%,#0d0c0a 62%)' : 'var(--accent)'}}
+h1{left:48px;top:40px;white-space:nowrap;font-size:${Math.min(156, thumbSize(t.text) * 1.5)}px;line-height:1.13;letter-spacing:-.05em;font-weight:880;color:${dark ? '#fff' : 'var(--on-accent)'}}
+mark{background:${dark ? 'var(--accent)' : 'var(--ink)'};color:${dark ? 'var(--on-accent)' : '#fff'}}
+.person{left:${left}px;top:${top}px;width:${w}px;filter:contrast(1.06) saturate(1.08) drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 0 26px rgba(0,0,0,.45))}
+.shot{border:6px solid #fff;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.only{left:44px;top:412px;width:670px;transform:rotate(-3deg)}
+.before{left:34px;top:400px;width:330px;transform:rotate(-4deg)}.after{left:398px;top:408px;width:400px;transform:rotate(3deg)}
+.arrow{left:312px;top:478px;width:130px;fill:var(--accent);stroke:#111;stroke-width:5;stroke-linejoin:round}
+.object{left:330px;top:338px;height:400px;transform:rotate(9deg);filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 40px rgba(249,212,58,.55))}`;
+  await paint(page(project.config.brand, 1280, 720, css, `${things}<img class="abs person" src="${uri(cut)}"><h1 class="abs">${rich(t.text)}</h1>`), png, 1280, 720);
+  await ffmpeg(['-i', png, '-q:v', '2', jpg]);
+  for (const x of temp) fs.rmSync(x, { force: true });
   return jpg;
 }

@@ -55,6 +55,20 @@ to fit, up to three times, so pick clips that can take it.
 
 `"thumb": { "text": "Four words.\n*Big ones.*", "at": 12.5 }` makes the thumbnail from a frame of the film.
 
+### A thumbnail with a person
+
+Put a cut-out photo (PNG, transparent background) in your project and describe it in `channel.json`. `head` is where the
+hair starts and the chin ends, `center` the middle of the face, all as fractions of the picture:
+
+```json
+"people": { "smile": { "file": "people/smile.png", "head": [0.01, 0.22], "center": 0.45 } }
+```
+
+Then: `"thumb": { "text": "Website in.\n*Film out.*", "person": "smile", "at": 35, "crop": [0.17, 0.14, 0.67, 0.72], "site": true, "background": "dark" }`.
+`crop` picks a part of the film frame (x, y, width, height as fractions), `site` puts the website before it with an arrow,
+and `"object": "bottle.png"` shows a cut-out picture instead. `background` is `"dark"` or `"accent"`. Only use photos of
+people who agreed to it.
+
 ## Narration
 
 In `channel.json`:
