@@ -1,6 +1,6 @@
 # YouTube for a product: what the evidence supports
 
-For founders and small teams who want customers from YouTube, not a media career. Researched 10 December 2026. Every rule
+For founders and small teams who want customers from YouTube, not a media career. Researched 10 and 11 December 2026. Every rule
 says how strong its evidence is:
 
 - **Strong:** YouTube or Google says so, or a company published its own numbers.
@@ -93,6 +93,15 @@ The tool uploads up to 36 hours ahead and lets YouTube publish on time. `[code]`
 - **Upload captions.** No official source says they raise ranking. They help people watching without sound, and they give
   machines the right spelling of your name. The tool uploads them when there's narration.
 
+- **Decide the title and thumbnail before making the video.** They set what the viewer expects, and the opening has to
+  deliver it. *Weak evidence, strong practice: MrBeast's leaked production handbook.*
+  [Coverage](https://simonwillison.net/2024/Sep/15/how-to-succeed-in-mrbeast-production/)
+- **Normal click-through is 2% to 10%** for half of all videos, and wider for new ones. *Strong.*
+  [YouTube Help](https://support.google.com/youtube/answer/7628154)
+- **Watch the 30-second mark.** YouTube reports who is still there after 30 seconds and suggests reworking the opening when
+  it's low. *Strong.* [YouTube Help](https://support.google.com/youtube/answer/9314415) `yta report` shows it once YouTube
+  has enough views to share the curve.
+
 ## 5. The channel page
 
 The profile holds up to 14 clickable links. Put your site first. Say what you make, for whom and the price in the first
@@ -107,6 +116,9 @@ bring subscribers, so set them once and move on.
 - **Templated videos can't earn ad money.** The partner programme rejects content that "looks like it's made with a
   template". A shared look is fine when the substance changes. *Strong.*
   [Policy](https://support.google.com/youtube/answer/1311392)
+- **Ad income takes longer from February 2027.** Today it needs 1,000 subscribers and 4,000 watch hours in 12 months (or 10M
+  Shorts views in 90 days). For channels that apply from 1 February 2027 it's 8,000 hours or 20M Shorts views. *Strong.*
+  [YouTube Help](https://support.google.com/youtube/answer/12843009)
 - **Scheduling isn't punished.** We found no statement or data saying automated uploads are held back.
 - **Don't automate the website.** YouTube's terms forbid using "any automated means (such as robots, botnets or
   scrapers)" without permission. The API is the permitted way. *Strong.* [Terms](https://www.youtube.com/t/terms)

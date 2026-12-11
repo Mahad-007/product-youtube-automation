@@ -66,6 +66,7 @@ export async function fakeYouTube() {
         return send(v);
       }
       if (u.pathname.endsWith('/channels') && req.method === 'PUT') return send({});
+      if (u.pathname.endsWith('/thumbnails/set')) return g.noThumbs ? send({ error: { message: 'no permission for custom thumbnails' } }, 403) : send({ items: [{}] });
       return send({ items: [], id: 'x' });
     });
   });

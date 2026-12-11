@@ -106,6 +106,9 @@ export async function renderLong(project, spec) {
   return { out, seconds: clock, chapters: marks };
 }
 
+// Big enough to read in a feed, small enough that the longest line stays on one line.
+export const thumbSize = (text) => Math.max(56, Math.min(150, Math.floor(480 / (Math.max(...text.replaceAll('*', '').split('\n').map((l) => l.length)) * 0.56))));
+
 // thumb: { "text": "*Website* in.\nFilm out.", "at": 12.5 }
 export async function renderThumb(project, spec) {
   if (!spec.thumb) return null;
@@ -113,7 +116,7 @@ export async function renderThumb(project, spec) {
   const dir = path.join(project.home, 'out');
   const still = path.join(dir, `.${spec.id}-still.png`), png = path.join(dir, `.${spec.id}-thumb.png`), jpg = outFile(project, spec.id, 'jpg');
   await ffmpeg(['-ss', spec.thumb.at ?? 1, '-i', spec.file ? path.resolve(project.home, spec.file) : f.file, '-frames:v', '1', still]);
-  await paint(page(project.config.brand, 1280, 720, `body{background:var(--accent)}h1{left:56px;top:0;bottom:0;width:520px;display:flex;align-items:center;font-size:${spec.thumb.text.length > 24 ? 92 : 112}px;line-height:1.14;letter-spacing:-.05em;font-weight:850;color:var(--on-accent)}mark{background:var(--ink);color:var(--paper)}img{left:560px;top:130px;width:820px;height:461px;object-fit:cover;transform:rotate(-3deg)}`, `<h1 class="abs"><span>${rich(spec.thumb.text)}</span></h1><img class="abs frame" src="${path.basename(still)}">`), png, 1280, 720);
+  await paint(page(project.config.brand, 1280, 720, `body{background:var(--accent)}h1{left:56px;top:0;bottom:0;width:520px;display:flex;align-items:center;white-space:nowrap;font-size:${thumbSize(spec.thumb.text)}px;line-height:1.14;letter-spacing:-.05em;font-weight:850;color:var(--on-accent)}mark{background:var(--ink);color:var(--paper)}img{left:560px;top:130px;width:820px;height:461px;object-fit:cover;transform:rotate(-3deg)}`, `<h1 class="abs"><span>${rich(spec.thumb.text)}</span></h1><img class="abs frame" src="${path.basename(still)}">`), png, 1280, 720);
   await ffmpeg(['-i', png, '-q:v', '2', jpg]);
   fs.rmSync(still, { force: true });
   fs.rmSync(png, { force: true });

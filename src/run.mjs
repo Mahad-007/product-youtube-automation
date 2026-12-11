@@ -16,17 +16,21 @@ export function dueSlots(project, posts, now = new Date()) {
   return slots(config.calendar, config.timezone, from, to).filter((s) => !posts.some((p) => p.slot === s.at));
 }
 
-export function notify(config, text) {
+// YTA_LEVEL is "problem" when something needs attention, so the command can word or route it differently.
+export function notify(config, text, level = 'info') {
   console.log(text);
   if (!config.notify) return;
-  try { execFileSync('/bin/sh', ['-c', config.notify], { input: text, env: { ...process.env, YTA_TEXT: text }, stdio: ['pipe', 'ignore', 'inherit'], timeout: 60_000 }); }
+  try { execFileSync('/bin/sh', ['-c', config.notify], { input: text, env: { ...process.env, YTA_TEXT: text, YTA_LEVEL: level }, stdio: ['pipe', 'ignore', 'inherit'], timeout: 60_000 }); }
   catch (e) { console.error(`notify failed: ${e.message}`); }
 }
 
 export async function run(project, state, yt, { render, now = () => new Date(), dry = false } = {}) {
   const { config } = project;
-  const report = { posted: [], skipped: [], problems: [] };
-  if (!dry) await settle(project, state, yt, report, now());
+  const report = { posted: [], fixed: [], skipped: [], problems: [] };
+  if (!dry) {
+    await settle(project, state, yt, report, now());
+    await retryExtras(project, state, yt, report, now());
+  }
 
   for (const slot of dueSlots(project, state.posts, now())) {
     const label = `${slot.kind} for ${slot.at}`;
@@ -71,23 +75,44 @@ export async function post(project, state, yt, spec, slot, { render, now = () =>
     throw e;
   }
   state.put({ id: spec.id, videoId: video.id, url: urlOf(spec.kind, video.id), status: late ? 'published' : 'scheduled', uploadedAt: now().toISOString() });
-  const extra = await dress(project, yt, spec, video.id);
-  if (extra.length) state.put({ id: spec.id, notes: extra });
+  const extra = await dress(project, state, yt, spec, video.id);
   return `${spec.kind} "${spec.title}" ${late ? 'is live' : `goes live ${slot.at}`}: ${urlOf(spec.kind, video.id)}${extra.length ? ` (${extra.join('; ')})` : ''}`;
 }
 
 const urlOf = (kind, id) => (kind === 'short' ? `https://youtube.com/shorts/${id}` : `https://youtu.be/${id}`);
 
-// Thumbnail, captions, playlist. Useful, never worth losing the post over.
-async function dress(project, yt, spec, videoId) {
-  const notes = [];
-  const attempt = async (what, fn) => { try { await fn(); } catch (e) { notes.push(`${what} failed: ${e.message}`); } };
+// Thumbnail, captions, playlist. Useful, never worth losing the post over. What fails is kept in "todo" for later runs.
+const EXTRAS = ['thumbnail', 'captions', 'playlist'];
+const RETRY_DAYS = 14;
+async function dress(project, state, yt, spec, videoId, only = EXTRAS) {
   const thumb = outFile(project, spec.id, 'jpg'), srt = outFile(project, spec.id, 'srt');
-  if (spec.kind === 'long' && fs.existsSync(thumb)) await attempt('thumbnail', () => yt.thumbnail(videoId, thumb));
-  if (fs.existsSync(srt)) await attempt('captions', () => yt.captions(videoId, srt, project.config.language));
   const list = spec.playlist ?? project.config.playlists[spec.kind];
-  if (list) await attempt('playlist', () => yt.addToPlaylist(list, videoId));
+  const steps = {
+    thumbnail: spec.kind === 'long' && fs.existsSync(thumb) && (() => yt.thumbnail(videoId, thumb)),
+    captions: fs.existsSync(srt) && (() => yt.captions(videoId, srt, project.config.language)),
+    playlist: list && (() => yt.addToPlaylist(list, videoId)),
+  };
+  const notes = [], todo = [];
+  for (const what of only) {
+    if (!steps[what]) continue;
+    try { await steps[what](); } catch (e) { todo.push(what); notes.push(`${what} failed: ${e.message}`); }
+  }
+  state.put({ id: spec.id, todo, notes });
   return notes;
+}
+
+// Tries again what failed after an earlier upload, and says so each time until it works or the video is two weeks old.
+async function retryExtras(project, state, yt, report, now) {
+  for (const p of state.posts.filter((p) => p.todo?.length && p.videoId && ['scheduled', 'published'].includes(p.status) && now - new Date(p.slot) < RETRY_DAYS * 864e5)) {
+    const spec = project.specs.find((s) => s.id === p.id);
+    if (!spec) { report.problems.push(`${p.id}: can't retry its ${p.todo.join(', ')}: the spec file is gone (${p.url})`); continue; }
+    const before = p.todo;
+    const notes = await dress(project, state, yt, spec, p.videoId, before);
+    const left = state.posts.find((x) => x.id === p.id).todo;
+    const done = before.filter((x) => !left.includes(x));
+    if (done.length) report.fixed.push(`${done.join(', ')} added to "${p.title}" ${p.url}`);
+    for (const n of notes) report.problems.push(`${p.id}: ${n} (${p.url}). The next run tries again`);
+  }
 }
 
 // Finishes what an interrupted run left behind, and checks that scheduled videos really went public.

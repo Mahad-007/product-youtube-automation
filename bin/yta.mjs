@@ -107,9 +107,9 @@ const commands = {
     if (o.dry) { const r = await run(p, { posts: structuredClone(s.posts) }, null, { dry: true }); return console.log([...r.posted, ...r.skipped].join('\n') || 'Nothing due.'); }
     const unlock = lock(home);
     let r;
-    try { r = await run(p, s, new YouTube(p.config), { render }); } catch (e) { r = { posted: [], skipped: [], problems: [e.message] }; } finally { unlock(); }
-    const text = [...r.posted.map((x) => `Posted: ${x}`), ...r.skipped.map((x) => `Empty slot: ${x}`), ...r.problems.map((x) => `Problem: ${x}`)].join('\n');
-    if (text) notify(p.config, `${p.config.product.name} on YouTube\n${text}`); else console.log('Nothing due.');
+    try { r = await run(p, s, new YouTube(p.config), { render }); } catch (e) { r = { posted: [], fixed: [], skipped: [], problems: [e.message] }; } finally { unlock(); }
+    const text = [...r.posted.map((x) => `Posted: ${x}`), ...r.fixed.map((x) => `Fixed: ${x}`), ...r.skipped.map((x) => `Empty slot: ${x}`), ...r.problems.map((x) => `Problem: ${x}`)].join('\n');
+    if (text) notify(p.config, `${p.config.product.name} on YouTube\n${text}`, r.problems.length || r.skipped.length ? 'problem' : 'info'); else console.log('Nothing due.');
     if (r.problems.length) process.exitCode = 1;
   },
   async sync() {

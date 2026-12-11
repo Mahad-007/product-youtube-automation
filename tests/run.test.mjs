@@ -15,7 +15,7 @@ const skip = has('ffmpeg') ? false : 'needs ffmpeg';
 const monday = new Date('2026-12-14T09:00:00Z'); // 4 hours before the Monday Short, 28 before the Tuesday video
 
 function setup() {
-  Object.assign(g, { videos: [], calls: [], breakUpload: null, refuse: null, channelId: 'UC_mine', chunks: 0 });
+  Object.assign(g, { videos: [], calls: [], breakUpload: null, refuse: null, channelId: 'UC_mine', chunks: 0, noThumbs: false });
   const p = project();
   p.specs = [short('s1'), long('l1')];
   clip(path.join(p.home, 'out', 's1.mp4'), { size: '180x320' });
@@ -130,4 +130,23 @@ test('a used-up daily upload limit stops the run, says so, and the next run post
   g.refuse = null;
   await go();
   assert.equal(g.videos.length, 2);
+});
+
+test('a thumbnail YouTube refused is reported and tried again until it works, then left alone', { skip }, async () => {
+  const { p, state, go } = setup();
+  p.specs = [long('l1')];
+  fs.writeFileSync(path.join(p.home, 'out', 'l1.jpg'), 'jpg');
+  const sets = () => g.calls.filter((c) => c.includes('thumbnails/set')).length;
+  g.noThumbs = true;
+  await go();
+  assert.deepEqual(state.posts[0].todo, ['thumbnail']);
+  assert.match((await go()).problems.join(), /l1: thumbnail failed.*next run tries again/);
+  g.noThumbs = false;
+  const r = await go();
+  assert.match(r.fixed.join(), /thumbnail added to "Long l1"/);
+  assert.equal(r.problems.length, 0, r.problems.join());
+  assert.equal(sets(), 3);
+  await go();
+  assert.equal(sets(), 3);
+  assert.equal(g.videos.length, 1);
 });
