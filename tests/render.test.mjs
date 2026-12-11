@@ -48,3 +48,12 @@ test('a thumbnail with a person needs that person, and renders at 1280x720', { s
   const info = probe(await renderThumb(p, spec));
   assert.deepEqual([info.width, info.height], [1280, 720]);
 });
+
+test('a how-to video can show prompts, pictures and other recordings', { skip, timeout: 240_000 }, async () => {
+  const p = project();
+  clip(path.join(p.home, 'demo.mp4'));
+  clip(path.join(p.home, 'try1.mp4'), { size: '640x360' });
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc=s=800x1200', '-frames:v', '1', path.join(p.home, 'shot.png')]);
+  const r = await render(p, long('h1', { scenes: [{ code: 'Make a *10 second* film.\nOne idea only.', text: 'The prompt', seconds: 2 }, { clip: 'try1.mp4', film: [0, 2], text: 'First try' }, { image: 'shot.png', text: 'The result', seconds: 2 }] }));
+  assert.ok(Math.abs(probe(r.out).seconds - 6) < 0.3);
+});

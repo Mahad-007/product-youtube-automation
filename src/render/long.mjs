@@ -3,10 +3,14 @@
 //   { "film": [from, to], "site": [a, b] }     the website (scrolled from a to b, 0..1) next to the film
 //   { "site": [a, b] }                         the website in a browser frame
 //   { "still": t }                             one frame of the film
+//   { "clip": "demo/try1.mp4", "film": [0, 6] } another video instead of the film: a screen recording, a first attempt
+//   { "image": "demo/shot.png" }               a picture: a screenshot, a result
+//   { "code": "Make a 10 second…" }            a prompt or code, as typed
 //   { "card": "Title", "lines": ["…"] }        words
 // plus "say" (narration), "text" (a line on screen), "seconds" (minimum length) and "hold".
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { film as filmOf, outFile } from '../config.mjs';
 import { esc, page, paint, rich } from './chrome.mjs';
 import { AUDIO, HD, PICTURE, VIDEO, ffmpeg, probe } from './ff.mjs';
@@ -26,7 +30,8 @@ export async function renderLong(project, spec) {
   let clock = 0;
 
   for (const [i, s] of spec.scenes.entries()) {
-    const g = s.subject ? filmOf(project, s.subject) : f;
+    const own = s.subject ? filmOf(project, s.subject) : f;
+    const g = s.clip ? { ...own, file: path.resolve(project.home, s.clip) } : own;
     const voice = await speak(project, s.say);
     const clip = s.film ? s.film[1] - s.film[0] : 0;
     const seconds = Math.max(s.seconds ?? 0, voice ? voice.seconds + (s.hold ?? 0.7) : 0, s.film && !voice ? clip : 0, 1.5);
@@ -71,6 +76,12 @@ export async function renderLong(project, spec) {
     } else if (s.still !== undefined) {
       await ffmpeg(['-ss', s.still, '-i', g.file, '-frames:v', '1', path.join(tmp, `st${i}.png`)]);
       await base('', `<img class="abs frame" style="left:236px;top:226px;width:1448px;height:818px;object-fit:cover" src="st${i}.png">${caption(60, 60)}`);
+    } else if (s.image) {
+      const pic = path.resolve(project.home, s.image), i1 = probe(pic), k = Math.min(1600 / i1.width, (s.text ? 800 : 940) / i1.height), w = Math.round(i1.width * k), h = Math.round(i1.height * k);
+      await base('', `<img class="abs frame" style="left:${Math.round((W - w) / 2)}px;top:${(s.text ? 220 : 60) + Math.round(((s.text ? 800 : 940) - h) / 2)}px;width:${w}px;height:${h}px" src="${pathToFileURL(pic).href}">${caption(60, 60)}`);
+    } else if (s.code !== undefined) {
+      const rows = s.code.split('\n'), size = Math.max(24, Math.min(44, Math.floor(700 / (1.5 * rows.reduce((t, l) => t + Math.max(1, Math.ceil(l.length / 62)), 0)))));
+      await base(`pre{left:140px;right:140px;top:${s.text ? 230 : 120}px;background:var(--ink);color:var(--paper);border-radius:22px;padding:48px 56px;font:500 ${size}px/1.5 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}`, `<pre class="abs">${rich(s.code)}</pre>${caption(80, 60)}`);
     } else {
       await base('.c{left:140px;right:140px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:44px}h1{font-size:124px;line-height:1;letter-spacing:-.045em;font-weight:850;text-wrap:balance}p{font-size:52px;line-height:1.25;font-weight:600;letter-spacing:-.02em}', `<div class="abs c"><h1>${rich(s.card)}</h1>${(s.lines ?? []).map((l) => `<p>${rich(l)}</p>`).join('')}</div>`);
     }
@@ -82,7 +93,7 @@ export async function renderLong(project, spec) {
     }
 
     // Sound: the film's own track under every scene, quieter when someone is speaking.
-    const bedAt = s.film ? s.film[0] : (clock * 0.999) % Math.max(1, src.seconds - seconds - 1);
+    const bedAt = s.film && !s.clip ? s.film[0] : (clock * 0.999) % Math.max(1, src.seconds - seconds - 1);
     const bedGain = s.film && !voice ? 1 : voice ? 0.16 : 0.45;
     const mix = [];
     if (src.audio) { inputs.push('-ss', bedAt, '-t', seconds, '-i', g.file); filters.push(`[${n}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${bedGain},afade=t=in:d=0.12,afade=t=out:st=${Math.max(0, seconds - 0.18).toFixed(2)}:d=0.18,apad[m]`); mix.push('[m]'); n++; }

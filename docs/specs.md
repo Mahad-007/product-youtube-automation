@@ -47,6 +47,9 @@ earliest second a line may start; a line waits until the one before it has been 
 | `"film": [from, to], "site": [a, b]` | website and film side by side; the site scrolls from `a` to `b` (0 is the top, 1 the bottom) |
 | `"site": [a, b]` | the website |
 | `"still": 12.5` | one frame |
+| `"clip": "demo/try1.mp4", "film": [0, 6]` | another video in place of the film: a screen recording, a first attempt |
+| `"image": "demo/shot.png"` | a picture: a screenshot, a result |
+| `"code": "Make a 10 second…"` | a prompt or code, as typed (`*stars*` highlight) |
 | `"card": "Title", "lines": ["…"]` | words |
 
 Add `say`, `text`, `chapter`, `seconds` (shortest length) or `hold` (seconds to wait after speaking). A scene lasts as long
