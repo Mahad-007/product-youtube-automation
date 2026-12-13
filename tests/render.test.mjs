@@ -49,6 +49,15 @@ test('a thumbnail with a person needs that person, and renders at 1280x720', { s
   assert.deepEqual([info.width, info.height], [1280, 720]);
 });
 
+test('a silent screen recording plays over the film\'s own sound', { skip, timeout: 240_000 }, async () => {
+  const p = project();
+  clip(path.join(p.home, 'demo.mp4'));
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=320x180:r=30:d=2', '-pix_fmt', 'yuv420p', path.join(p.home, 'silent.mp4')]);
+  const r = await render(p, long('c1', { scenes: [{ clip: 'silent.mp4', film: [0, 2], text: 'A screen recording' }] }));
+  const v = probe(r.out);
+  assert.ok(v.audio && Math.abs(v.seconds - 2) < 0.3, `${v.seconds} s, audio ${v.audio}`);
+});
+
 test('a person thumbnail can take its frame from another recording', { skip, timeout: 120_000 }, async () => {
   const { renderThumb } = await import('../src/render/long.mjs');
   const p = project();

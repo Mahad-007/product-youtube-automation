@@ -96,7 +96,8 @@ export async function renderLong(project, spec) {
     const bedAt = s.film && !s.clip ? s.film[0] : (clock * 0.999) % Math.max(1, src.seconds - seconds - 1);
     const bedGain = s.film && !voice ? 1 : voice ? 0.16 : 0.45;
     const mix = [];
-    if (src.audio) { inputs.push('-ss', bedAt, '-t', seconds, '-i', g.file); filters.push(`[${n}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${bedGain},afade=t=in:d=0.12,afade=t=out:st=${Math.max(0, seconds - 0.18).toFixed(2)}:d=0.18,apad[m]`); mix.push('[m]'); n++; }
+    const bed = s.clip && !probe(g.file).audio ? own.file : g.file; // a silent recording plays over the film's own music
+    if (probe(bed).audio) { inputs.push('-ss', bedAt, '-t', seconds, '-i', bed); filters.push(`[${n}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${bedGain},afade=t=in:d=0.12,afade=t=out:st=${Math.max(0, seconds - 0.18).toFixed(2)}:d=0.18,apad[m]`); mix.push('[m]'); n++; }
     else { inputs.push('-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo'); mix.push(`[${n}:a]`); n++; }
     if (voice) { inputs.push('-i', voice.file); filters.push(`[${n}:a]adelay=150:all=1[v]`); mix.push('[v]'); lines.push({ from: clock + 0.15, to: clock + 0.15 + voice.seconds, text: s.say }); n++; }
     filters.push(`${mix.join('')}amix=inputs=${mix.length}:normalize=0:duration=longest[a]`);
