@@ -69,7 +69,7 @@ hair starts and the chin ends, `center` the middle of the face, all as fractions
 
 Then: `"thumb": { "text": "Website in.\n*Film out.*", "person": "smile", "at": 35, "crop": [0.17, 0.14, 0.67, 0.72], "site": true, "background": "dark" }`.
 `crop` picks a part of the film frame (x, y, width, height as fractions), `site` puts the website before it with an arrow,
-and `"object": "bottle.png"` shows a cut-out picture instead. `background` is `"dark"` or `"accent"`. Only use photos of
+`"clip": "demo/try3.mp4"` takes the frame from another recording (a screen recording, the final attempt) instead of the film, and `"object": "bottle.png"` shows a cut-out picture instead. `background` is `"dark"` or `"accent"`. Only use photos of
 people who agreed to it.
 
 ## Narration

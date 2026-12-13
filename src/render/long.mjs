@@ -151,7 +151,7 @@ async function personThumb(project, spec, f) {
   if (t.object) things = `<img class="abs object" src="${uri(path.resolve(project.home, t.object))}">`;
   else {
     const [x, y, cw, ch] = t.crop ?? [0, 0, 1, 1];
-    await ffmpeg(['-ss', t.at ?? 1, '-i', spec.file ? path.resolve(project.home, spec.file) : f.file, '-frames:v', '1', '-vf', `crop=iw*${cw}:ih*${ch}:iw*${x}:ih*${y}`, still]);
+    await ffmpeg(['-ss', t.at ?? 1, '-i', t.clip || spec.file ? path.resolve(project.home, t.clip ?? spec.file) : f.file, '-frames:v', '1', '-vf', `crop=iw*${cw}:ih*${ch}:iw*${x}:ih*${y}`, still]);
     things = `<img class="abs shot ${t.site ? 'after' : 'only'}" src="${uri(still)}">`;
     if (t.site) {
       const web = path.join(dir, `.${spec.id}-site.png`);

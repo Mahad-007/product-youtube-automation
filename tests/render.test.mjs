@@ -49,6 +49,19 @@ test('a thumbnail with a person needs that person, and renders at 1280x720', { s
   assert.deepEqual([info.width, info.height], [1280, 720]);
 });
 
+test('a person thumbnail can take its frame from another recording', { skip, timeout: 120_000 }, async () => {
+  const { renderThumb } = await import('../src/render/long.mjs');
+  const p = project();
+  const color = (c, f) => execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', `color=c=${c}:s=640x360:d=2`, '-pix_fmt', 'yuv420p', path.join(p.home, f)]);
+  color('blue', 'demo.mp4'); color('lime', 'try.mp4');
+  p.library[0].file = path.join(p.home, 'demo.mp4');
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=red:s=300x600', '-frames:v', '1', path.join(p.home, 'me.png')]);
+  p.config.people = { me: { file: 'me.png', head: [0, 0.3], center: 0.5 } };
+  const jpg = await renderThumb(p, long('t2', { thumb: { text: 'A', person: 'me', at: 0.5, clip: 'try.mp4' } }));
+  const [r, g, b] = [...execFileSync('ffmpeg', ['-loglevel', 'error', '-i', jpg, '-vf', 'crop=1:1:380:560,format=rgb24', '-f', 'rawvideo', '-'])];
+  assert.ok(g > 180 && r < 80 && b < 80, `expected the clip's green, got ${[r, g, b]}`);
+});
+
 test('a how-to video can show prompts, pictures and other recordings', { skip, timeout: 240_000 }, async () => {
   const p = project();
   clip(path.join(p.home, 'demo.mp4'));
